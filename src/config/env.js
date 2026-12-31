@@ -10,7 +10,10 @@ const env = {
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
 
   db: {
-    dialect: (process.env.DB_DIALECT || 'postgres').toLowerCase(),
+    dialect: (
+      process.env.DB_DIALECT ||
+      (process.env.DATABASE_URL || process.env.DB_HOST ? 'postgres' : 'sqlite')
+    ).toLowerCase(),
     host: process.env.DB_HOST || '127.0.0.1',
     port: Number(process.env.DB_PORT) || 5432,
     name: process.env.DB_NAME || 'shipman_tourism',
