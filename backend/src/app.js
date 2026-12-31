@@ -17,17 +17,25 @@ app.use(
   })
 );
 
+const extraOrigins = (env.clientUrl || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 const allowedOrigins = [
-  env.clientUrl,
+  ...extraOrigins,
+  'https://shipman-tourism-frontend.vercel.app',
   'http://localhost:5173',
   'http://127.0.0.1:5173',
   'http://localhost:4173',
-].filter(Boolean);
+];
 
 app.use(
   cors({
     origin: (origin, cb) => {
-      if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+      if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
+        return cb(null, true);
+      }
       if (!env.isProd) return cb(null, true);
       return cb(new Error('Not allowed by CORS'));
     },
