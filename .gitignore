@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.local
+*.log
+*.sqlite
+src/uploads/documents/*
+src/uploads/payment-proofs/*
+!src/uploads/documents/.gitkeep
+!src/uploads/payment-proofs/.gitkeep
+.DS_Store
