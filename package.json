@@ -4,6 +4,7 @@
   "description": "SHIPMAN TOURISM - Full Stack Bus Rental Booking REST API",
   "main": "src/server.js",
   "scripts": {
+    "prestart": "node -e \"try{require('sqlite3')}catch{require('child_process').execSync('npm rebuild sqlite3',{stdio:'inherit'})}\"",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed": "node src/database/seed.js",
