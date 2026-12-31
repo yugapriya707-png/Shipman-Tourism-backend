@@ -1,0 +1,18 @@
+const nodemailer = require('nodemailer');
+const env = require('./env');
+
+let transporter = null;
+
+if (env.smtp.enabled) {
+  transporter = nodemailer.createTransport({
+    host: env.smtp.host,
+    port: env.smtp.port,
+    secure: env.smtp.secure,
+    auth: {
+      user: env.smtp.user,
+      pass: env.smtp.pass,
+    },
+  });
+}
+
+module.exports = transporter;
