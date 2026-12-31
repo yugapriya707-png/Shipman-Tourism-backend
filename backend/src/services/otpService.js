@@ -106,7 +106,7 @@ async function createAndSendOtp({ countryCode = '+91', mobileNumber, purpose = '
     expiresInSeconds: env.otp.expiryMinutes * 60,
     resendCooldownSeconds: env.otp.resendCooldownSeconds,
     smsProvider: smsResult.provider,
-    ...(!env.isProd && !env.twilio.enabled ? { devOtp: otpCode } : {}),
+    ...(!env.twilio.enabled ? { devOtp: otpCode } : {}),
   };
 }
 
