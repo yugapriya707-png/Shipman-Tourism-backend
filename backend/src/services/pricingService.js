@@ -40,15 +40,35 @@ async function calculateQuote({
   }
 
   const dailyTier = tiers.find((t) => t.pricingType === 'one_day') || tiers[0];
-  const dailyOrig = Number(dailyTier.originalPrice);
-  const dailyEffective = dailyTier.offerEnabled ? Number(dailyTier.offerPrice) : dailyOrig;
+  const weekendRate = Number(dailyTier.originalPrice);
+  const weekdayRate = dailyTier.offerEnabled ? Number(dailyTier.offerPrice) : weekendRate;
+
+  const startDateStr = journeyDate || new Date().toISOString().slice(0, 10);
+  const startDt = new Date(`${startDateStr}T00:00:00Z`);
+  let weekdayDays = 0;
+  let weekendDays = 0;
+  for (let i = 0; i < rentalDays; i += 1) {
+    const cur = new Date(startDt);
+    cur.setUTCDate(startDt.getUTCDate() + i);
+    const dow = cur.getUTCDay(); // 0=Sun, 5=Fri, 6=Sat
+    if (dow === 0 || dow === 5 || dow === 6) {
+      weekendDays += 1;
+    } else {
+      weekdayDays += 1;
+    }
+  }
 
   const pricingTypeUsed = 'one_day';
-  const pricingLabel = `${rentalDays} ${rentalDays === 1 ? 'Day' : 'Days'} × ₹${dailyEffective.toLocaleString('en-IN')}/day`;
+  const labelParts = [];
+  if (weekdayDays > 0) labelParts.push(`${weekdayDays} Weekday${weekdayDays > 1 ? 's' : ''} × ₹${weekdayRate.toLocaleString('en-IN')}`);
+  if (weekendDays > 0) labelParts.push(`${weekendDays} Weekend${weekendDays > 1 ? 's' : ''} × ₹${weekendRate.toLocaleString('en-IN')}`);
+  const pricingLabel = labelParts.join(' + ');
   const activeTier = dailyTier;
 
-  let baseOriginalPrice = roundMoney(rentalDays * dailyOrig);
-  let baseOfferPrice = roundMoney(rentalDays * dailyEffective);
+  const baseOriginalPrice = roundMoney(rentalDays * weekendRate);
+  const baseOfferPrice = roundMoney(weekdayDays * weekdayRate + weekendDays * weekendRate);
+  const dailyEffective = roundMoney(baseOfferPrice / rentalDays);
+  const dailyOrig = weekendRate;
 
   // Applicable Promo Offers
   const today = journeyDate || new Date().toISOString().slice(0, 10);
@@ -131,6 +151,10 @@ async function calculateQuote({
     journeyDate,
     returnDate: effectiveReturnDate,
     rentalDays,
+    weekdayDays,
+    weekendDays,
+    weekdayRate,
+    weekendRate,
     pricingTypeUsed,
     pricingLabel,
     pricePerDay: dailyEffective,
