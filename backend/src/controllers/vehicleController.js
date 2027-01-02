@@ -33,7 +33,7 @@ async function attachPricingSummary(vehicles) {
 
 // GET /api/vehicles
 const listVehicles = asyncHandler(async (req, res) => {
-  const { search, vehicleType, category, transmission, hillsOnly, featured, status, includeInactive, pickupDate, dropDate } = req.query;
+  const { search, vehicleType, category, transmission, hillsOnly, featured, status, includeInactive } = req.query;
   const { page, limit, offset } = parsePagination(req.query, 20, 100);
 
   const where = {};
@@ -54,28 +54,6 @@ const listVehicles = asyncHandler(async (req, res) => {
       { brand: { [Op.like]: `%${search}%` } },
       { registrationNumber: { [Op.like]: `%${search}%` } },
     ];
-  }
-
-  // Filter out vehicles with overlapping bookings when pickupDate & dropDate are specified
-  if (pickupDate) {
-    const effectiveDrop = dropDate || pickupDate;
-    const blockingStatuses = ['Pending', 'Confirmed', 'Payment Pending', 'Payment Submitted', 'Approved'];
-    const overlapping = await Booking.findAll({
-      attributes: ['vehicleId'],
-      where: {
-        status: { [Op.in]: blockingStatuses },
-        journeyDate: { [Op.lte]: effectiveDrop },
-        returnDate: { [Op.gte]: pickupDate },
-      },
-      raw: true,
-    });
-    const bookedIds = [...new Set(overlapping.map((b) => b.vehicleId).filter(Boolean))];
-    if (bookedIds.length > 0) {
-      where.id = { [Op.notIn]: bookedIds };
-    }
-    if (!status) {
-      where.availabilityStatus = 'Available';
-    }
   }
 
   const { count, rows } = await Vehicle.findAndCountAll({
