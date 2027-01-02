@@ -39,7 +39,7 @@ const listVehicles = asyncHandler(async (req, res) => {
   const where = {};
   if (req.user?.role !== 'admin' || includeInactive !== 'true') {
     where.isActive = true;
-    if (!status) where.availabilityStatus = { [Op.ne]: 'Inactive' };
+    if (!status) where.availabilityStatus = 'Available';
   }
   if (status && status !== 'All') where.availabilityStatus = status;
   if (vehicleType && vehicleType !== 'All') where.vehicleType = vehicleType;
